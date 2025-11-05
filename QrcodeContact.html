@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>WhatsApp Contact QR Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #128C7E, #075E54);
+            color: #333;
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #075E54;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        header h1 {
+            font-size: 1.75rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .lang-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .lang-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .form-section, .qr-section {
+            flex: 1;
+            min-width: 280px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #075E54;
+            font-size: 0.95rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #128C7E;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(18, 140, 126, 0.2);
+        }
+        
+        .btn {
+            background: #128C7E;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #075E54;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary { background: #25D366; }
+        .btn-secondary:hover { background: #128C7E; }
+        .btn-download { background: #34B7F1; }
+        .btn-download:hover { background: #075E54; }
+        .btn-vcf { background: #FF9F43; }
+        .btn-vcf:hover { background: #FF6B35; }
+        
+        .qr-container {
+            width: 100%;
+            max-width: 240px;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            margin: 15px 0;
+            background: white;
+            padding: 12px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #qrcode {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .toggle-type {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .toggle-btn {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.2s;
+        }
+        
+        .toggle-btn.active {
+            background: #075E54;
+            color: white;
+            border-color: #075E54;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .actions .btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .saved-contacts h3 {
+            color: #075E54;
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+            font-size: 1.1rem;
+        }
+        
+        .contact-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        
+        .contact-item:hover {
+            background: #e9f7ef;
+            transform: translateX(5px);
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            color: #075E54;
+            font-size: 1rem;
+        }
+        
+        .contact-number {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .contact-actions button {
+            background: none;
+            border: none;
+            color: #075E54;
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s;
+        }
+        
+        .contact-actions button:hover {
+            color: #128C7E;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #128C7E;
+        }
+        
+        .link-container {
+            margin-top: 15px;
+            width: 100%;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .link-input {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: #f8f9fa;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .copy-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+        
+        .copy-btn:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(200%);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.85rem;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 768px) {
+            .content { flex-direction: column; padding: 15px; }
+            header h1 { font-size: 1.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { border-radius: 16px; }
+            header h1 { font-size: 1.4rem; }
+            .btn { padding: 11px; font-size: 0.95rem; }
+            .qr-container { max-width: 200px; padding: 10px; }
+            .actions .btn { min-width: 100px; padding: 9px; font-size: 0.9rem; }
+            .copy-btn { padding: 0 14px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-whatsapp"></i> <span data-key="title">WhatsApp Contact QR Generator</span></h1>
+            <p><span data-key="subtitle">Create QR codes or download vCard (.vcf) contacts</span></p>
+            <button id="langBtn" class="lang-toggle">
+                <i class="fas fa-globe"></i> <span id="langLabel">English</span>
+            </button>
+        </header>
+        
+        <div class="content">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="contactName"><span data-key="labelName">Contact Name</span></label>
+                    <input type="text" id="contactName" placeholder="" data-key="placeholderName" value="John Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label for="countryCode"><span data-key="labelCountry">Country Code</span></label>
+                    <select id="countryCode">
+                        <option data-code="+1" value="US">United States (+1)</option>
+                        <option data-code="+44" value="GB">United Kingdom (+44)</option>
+                        <option data-code="+91" value="IN" selected>India (+91)</option>
+                        <option data-code="+55" value="BR">Brazil (+55)</option>
+                        <option data-code="+33" value="FR">France (+33)</option>
+                        <option data-code="+49" value="DE">Germany (+49)</option>
+                        <option data-code="+81" value="JP">Japan (+81)</option>
+                        <option data-code="+86" value="CN">China (+86)</option>
+                        <option data-code="+7" value="RU">Russia (+7)</option>
+                        <option data-code="+39" value="IT">Italy (+39)</option>
+                        <option data-code="+34" value="ES">Spain (+34)</option>
+                        <option data-code="+82" value="KR">South Korea (+82)</option>
+                        <option data-code="+61" value="AU">Australia (+61)</option>
+                        <option data-code="+52" value="MX">Mexico (+52)</option>
+                        <option data-code="+62" value="ID">Indonesia (+62)</option>
+                        <option data-code="+92" value="PK">Pakistan (+92)</option>
+                        <option data-code="+234" value="NG">Nigeria (+234)</option>
+                        <option data-code="+60" value="MY">Malaysia (+60)</option>
+                        <option data-code="+63" value="PH">Philippines (+63)</option>
+                        <option data-code="+65" value="SG">Singapore (+65)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phoneNumber"><span data-key="labelPhone">Phone Number</span></label>
+                    <input type="tel" id="phoneNumber" placeholder="" data-key="placeholderPhone" value="9876543210">
+                </div>
+                
+                <div class="toggle-type">
+                    <button id="typeWa" class="toggle-btn active" data-key="btnWa">WhatsApp Link</button>
+                    <button id="typeVcard" class="toggle-btn" data-key="btnVcard">vCard QR</button>
+                </div>
+                
+                <button id="generateBtn" class="btn">
+                    <i class="fas fa-qrcode"></i> <span data-key="btnGenerate">Generate QR Code</span>
+                </button>
+                
+                <div class="saved-contacts">
+                    <h3><span data-key="savedContacts">Saved Contacts</span></h3>
+                    <div class="contact-list" id="contactList">
+                        <!-- Saved contacts will be displayed here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qr-section">
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                </div>
+                
+                <div class="link-container">
+                    <input type="text" id="whatsappLink" class="link-input" readonly placeholder="" data-key="placeholderLink">
+                    <button id="copyLinkBtn" class="copy-btn">
+                        <i class="fas fa-copy"></i> <span data-key="btnCopy">Copy</span>
+                    </button>
+                </div>
+                
+                <div class="actions">
+                    <button id="saveBtn" class="btn">
+                        <i class="fas fa-save"></i> <span data-key="btnSave">Save Contact</span>
+                    </button>
+                    <button id="shareBtn" class="btn btn-secondary">
+                        <i class="fas fa-share-alt"></i> <span data-key="btnShare">Share</span>
+                    </button>
+                    <button id="downloadQrBtn" class="btn btn-download">
+                        <i class="fas fa-download"></i> <span data-key="btnDownloadQr">Download QR</span>
+                    </button>
+                </div>
+                
+                <div style="margin-top: 15px; width: 100%;">
+                    <button id="downloadVcfBtn" class="btn btn-vcf" style="width: 100%;">
+                        <i class="fas fa-file-export"></i> <span data-key="btnDownloadVcf">Download vCard (.vcf)</span>
+                    </button>
+                </div>
+                
+                <div class="qr-info">
+                    <p style="text-align: center; margin-top: 20px; color: #666; font-size: 0.9rem;">
+                        <span data-key="qrInfo">Scan QR or download vCard to add contact</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="notification" class="notification">
+            <i class="fas fa-check-circle"></i>
+            <span id="notifText">Ready!</span>
+        </div>
+        
+        <footer>
+            <p><span data-key="footer">WhatsApp Contact QR Generator &copy; 2025 | Supports QR and vCard (.vcf) download</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Translation dictionary
+        const translations = {
+            en: {
+                title: "WhatsApp Contact QR Generator",
+                subtitle: "Create QR codes or download vCard (.vcf) contacts",
+                labelName: "Contact Name",
+                placeholderName: "Enter contact name",
+                labelCountry: "Country Code",
+                labelPhone: "Phone Number",
+                placeholderPhone: "Enter phone number",
+                btnWa: "WhatsApp Link",
+                btnVcard: "vCard QR",
+                btnGenerate: "Generate QR Code",
+                savedContacts: "Saved Contacts",
+                btnCopy: "Copy",
+                placeholderLink: "QR content will appear here",
+                btnSave: "Save Contact",
+                btnShare: "Share",
+                btnDownloadQr: "Download QR",
+                btnDownloadVcf: "Download vCard (.vcf)",
+                qrInfo: "Scan QR or download vCard to add contact",
+                footer: "WhatsApp Contact QR Generator &copy; 2025 | Supports QR and vCard (.vcf) download",
+                notifyCopied: "Copied!",
+                notifyDownloaded: "Downloaded!",
+                notifySaved: "Contact saved!",
+                notifyExists: "Contact already exists.",
+                notifyDeleted: "Contact deleted!",
+                notifyEnterDetails: "Enter name and phone number",
+                notifyGenerateFirst: "Generate QR first",
+                langLabel: "English"
+            },
+            es: {
+                title: "Generador de códigos QR de WhatsApp",
+                subtitle: "Crea códigos QR o descarga contactos vCard (.vcf)",
+                labelName: "Nombre del contacto",
+                placeholderName: "Ingresa el nombre",
+                labelCountry: "Código de país",
+                labelPhone: "Número de teléfono",
+                placeholderPhone: "Ingresa el número",
+                btnWa: "Enlace de WhatsApp",
+                btnVcard: "QR vCard",
+                btnGenerate: "Generar código QR",
+                savedContacts: "Contactos guardados",
+                btnCopy: "Copiar",
+                placeholderLink: "El contenido del QR aparecerá aquí",
+                btnSave: "Guardar contacto",
+                btnShare: "Compartir",
+                btnDownloadQr: "Descargar QR",
+                btnDownloadVcf: "Descargar vCard (.vcf)",
+                qrInfo: "Escanea el QR o descarga la vCard para añadir el contacto",
+                footer: "Generador de QR de WhatsApp &copy; 2025 | Compatible con QR y vCard (.vcf)",
+                notifyCopied: "¡Copiado!",
+                notifyDownloaded: "¡Descargado!",
+                notifySaved: "¡Contacto guardado!",
+                notifyExists: "El contacto ya existe.",
+                notifyDeleted: "¡Contacto eliminado!",
+                notifyEnterDetails: "Ingresa nombre y número",
+                notifyGenerateFirst: "Genera el QR primero",
+                langLabel: "Español"
+            },
+            fr: {
+                title: "Générateur de QR WhatsApp",
+                subtitle: "Créez des QR ou téléchargez des contacts vCard (.vcf)",
+                labelName: "Nom du contact",
+                placeholderName: "Entrez le nom",
+                labelCountry: "Indicatif pays",
+                labelPhone: "Numéro de téléphone",
+                placeholderPhone: "Entrez le numéro",
+                btnWa: "Lien WhatsApp",
+                btnVcard: "QR vCard",
+                btnGenerate: "Générer le QR",
+                savedContacts: "Contacts sauvegardés",
+                btnCopy: "Copier",
+                placeholderLink: "Le contenu du QR apparaîtra ici",
+                btnSave: "Sauvegarder",
+                btnShare: "Partager",
+                btnDownloadQr: "Télécharger QR",
+                btnDownloadVcf: "Télécharger vCard (.vcf)",
+                qrInfo: "Scannez ou téléchargez la vCard pour ajouter le contact",
+                footer: "Générateur QR WhatsApp &copy; 2025 | Supporte QR et vCard (.vcf)",
+                notifyCopied: "Copié !",
+                notifyDownloaded: "Téléchargé !",
+                notifySaved: "Contact sauvegardé !",
+                notifyExists: "Contact déjà existant.",
+                notifyDeleted: "Contact supprimé !",
+                notifyEnterDetails: "Entrez nom et numéro",
+                notifyGenerateFirst: "Générez d'abord le QR",
+                langLabel: "Français"
+            },
+            hi: {
+                title: "व्हाट्सएप संपर्क QR जनरेटर",
+                subtitle: "QR कोड बनाएं या vCard (.vcf) संपर्क डाउनलोड करें",
+                labelName: "संपर्क नाम",
+                placeholderName: "संपर्क नाम दर्ज करें",
+                labelCountry: "देश कोड",
+                labelPhone: "फ़ोन नंबर",
+                placeholderPhone: "फ़ोन नंबर दर्ज करें",
+                btnWa: "व्हाट्सएप लिंक",
+                btnVcard: "vCard QR",
+                btnGenerate: "QR कोड जनरेट करें",
+                savedContacts: "सहेजे गए संपर्क",
+                btnCopy: "कॉपी करें",
+                placeholderLink: "QR सामग्री यहां दिखाई देगी",
+                btnSave: "संपर्क सहेजें",
+                btnShare: "शेयर करें",
+                btnDownloadQr: "QR डाउनलोड करें",
+                btnDownloadVcf: "vCard (.vcf) डाउनलोड करें",
+                qrInfo: "संपर्क जोड़ने के लिए QR स्कैन करें या vCard डाउनलोड करें",
+                footer: "व्हाट्सएप संपर्क QR जनरेटर &copy; 2025 | QR और vCard (.vcf) समर्थन",
+                notifyCopied: "कॉपी हो गया!",
+                notifyDownloaded: "डाउनलोड हो गया!",
+                notifySaved: "संपर्क सहेजा गया!",
+                notifyExists: "संपर्क पहले से मौजूद है।",
+                notifyDeleted: "संपर्क हटा दिया गया!",
+                notifyEnterDetails: "नाम और फ़ोन नंबर दर्ज करें",
+                notifyGenerateFirst: "पहले QR जनरेट करें",
+                langLabel: "हिंदी"
+            },
+            ar: {
+                title: "مولد رمز QR لجهات اتصال واتساب",
+                subtitle: "أنشئ أكواد QR أو نزّل جهات اتصال vCard (.vcf)",
+                labelName: "اسم جهة الاتصال",
+                placeholderName: "أدخل اسم جهة الاتصال",
+                labelCountry: "رمز الدولة",
+                labelPhone: "رقم الهاتف",
+                placeholderPhone: "أدخل رقم الهاتف",
+                btnWa: "رابط واتساب",
+                btnVcard: "رمز vCard",
+                btnGenerate: "إنشاء رمز QR",
+                savedContacts: "جهات الاتصال المحفوظة",
+                btnCopy: "نسخ",
+                placeholderLink: "سيظهر محتوى الرمز هنا",
+                btnSave: "حفظ جهة الاتصال",
+                btnShare: "مشاركة",
+                btnDownloadQr: "تنزيل رمز QR",
+                btnDownloadVcf: "تنزيل vCard (.vcf)",
+                qrInfo: "امسح رمز QR أو نزّل vCard لإضافة جهة الاتصال",
+                footer: "مولد رمز QR لواتساب &copy; 2025 | يدعم QR وتنزيل vCard",
+                notifyCopied: "تم النسخ!",
+                notifyDownloaded: "تم التنزيل!",
+                notifySaved: "تم حفظ جهة الاتصال!",
+                notifyExists: "جهة الاتصال موجودة مسبقًا.",
+                notifyDeleted: "تم حذف جهة الاتصال!",
+                notifyEnterDetails: "أدخل الاسم ورقم الهاتف",
+                notifyGenerateFirst: "أنشئ رمز QR أولًا",
+                langLabel: "العربية"
+            },
+            pt: {
+                title: "Gerador de QR do WhatsApp",
+                subtitle: "Crie QR ou baixe contatos vCard (.vcf)",
+                labelName: "Nome do contato",
+                placeholderName: "Digite o nome",
+                labelCountry: "Código do país",
+                labelPhone: "Número de telefone",
+                placeholderPhone: "Digite o número",
+                btnWa: "Link do WhatsApp",
+                btnVcard: "QR vCard",
+                btnGenerate: "Gerar QR",
+                savedContacts: "Contatos salvos",
+                btnCopy: "Copiar",
+                placeholderLink: "O conteúdo do QR aparecerá aqui",
+                btnSave: "Salvar contato",
+                btnShare: "Compartilhar",
+                btnDownloadQr: "Baixar QR",
+                btnDownloadVcf: "Baixar vCard (.vcf)",
+                qrInfo: "Escaneie ou baixe a vCard para adicionar o contato",
+                footer: "Gerador de QR do WhatsApp &copy; 2025 | Suporta QR e vCard (.vcf)",
+                notifyCopied: "Copiado!",
+                notifyDownloaded: "Baixado!",
+                notifySaved: "Contato salvo!",
+                notifyExists: "Contato já existe.",
+                notifyDeleted: "Contato excluído!",
+                notifyEnterDetails: "Digite nome e número",
+                notifyGenerateFirst: "Gere o QR primeiro",
+                langLabel: "Português"
+            },
+            de: {
+                title: "WhatsApp Kontakt-QR-Generator",
+                subtitle: "Erstellen Sie QR-Codes oder laden Sie vCard-Kontakte (.vcf) herunter",
+                labelName: "Kontaktname",
+                placeholderName: "Kontaktnamen eingeben",
+                labelCountry: "Ländercode",
+                labelPhone: "Telefonnummer",
+                placeholderPhone: "Telefonnummer eingeben",
+                btnWa: "WhatsApp-Link",
+                btnVcard: "vCard-QR",
+                btnGenerate: "QR-Code generieren",
+                savedContacts: "Gespeicherte Kontakte",
+                btnCopy: "Kopieren",
+                placeholderLink: "QR-Inhalt erscheint hier",
+                btnSave: "Kontakt speichern",
+                btnShare: "Teilen",
+                btnDownloadQr: "QR herunterladen",
+                btnDownloadVcf: "vCard (.vcf) herunterladen",
+                qrInfo: "Scannen Sie den QR-Code oder laden Sie die vCard herunter",
+                footer: "WhatsApp QR-Generator &copy; 2025 | Unterstützt QR und vCard (.vcf)",
+                notifyCopied: "Kopiert!",
+                notifyDownloaded: "Heruntergeladen!",
+                notifySaved: "Kontakt gespeichert!",
+                notifyExists: "Kontakt existiert bereits.",
+                notifyDeleted: "Kontakt gelöscht!",
+                notifyEnterDetails: "Name und Nummer eingeben",
+                notifyGenerateFirst: "Zuerst QR generieren",
+                langLabel: "Deutsch"
+            },
+            ru: {
+                title: "Генератор QR-кода WhatsApp",
+                subtitle: "Создавайте QR-коды или скачивайте контакты vCard (.vcf)",
+                labelName: "Имя контакта",
+                placeholderName: "Введите имя",
+                labelCountry: "Код страны",
+                labelPhone: "Номер телефона",
+                placeholderPhone: "Введите номер",
+                btnWa: "Ссылка WhatsApp",
+                btnVcard: "QR vCard",
+                btnGenerate: "Создать QR-код",
+                savedContacts: "Сохранённые контакты",
+                btnCopy: "Копировать",
+                placeholderLink: "Содержимое QR появится здесь",
+                btnSave: "Сохранить контакт",
+                btnShare: "Поделиться",
+                btnDownloadQr: "Скачать QR",
+                btnDownloadVcf: "Скачать vCard (.vcf)",
+                qrInfo: "Отсканируйте QR или скачайте vCard, чтобы добавить контакт",
+                footer: "Генератор QR WhatsApp &copy; 2025 | Поддержка QR и vCard (.vcf)",
+                notifyCopied: "Скопировано!",
+                notifyDownloaded: "Скачано!",
+                notifySaved: "Контакт сохранён!",
+                notifyExists: "Контакт уже существует.",
+                notifyDeleted: "Контакт удалён!",
+                notifyEnterDetails: "Введите имя и номер",
+                notifyGenerateFirst: "Сначала создайте QR",
+                langLabel: "Русский"
+            },
+            zh: {
+                title: "WhatsApp 联系人二维码生成器",
+                subtitle: "创建二维码或下载 vCard (.vcf) 联系人",
+                labelName: "联系人姓名",
+                placeholderName: "输入联系人姓名",
+                labelCountry: "国家代码",
+                labelPhone: "电话号码",
+                placeholderPhone: "输入电话号码",
+                btnWa: "WhatsApp 链接",
+                btnVcard: "vCard 二维码",
+                btnGenerate: "生成二维码",
+                savedContacts: "已保存的联系人",
+                btnCopy: "复制",
+                placeholderLink: "二维码内容将显示在此处",
+                btnSave: "保存联系人",
+                btnShare: "分享",
+                btnDownloadQr: "下载二维码",
+                btnDownloadVcf: "下载 vCard (.vcf)",
+                qrInfo: "扫描二维码或下载 vCard 以添加联系人",
+                footer: "WhatsApp 联系人二维码生成器 &copy; 2025 | 支持二维码和 vCard (.vcf) 下载",
+                notifyCopied: "已复制！",
+                notifyDownloaded: "已下载！",
+                notifySaved: "联系人已保存！",
+                notifyExists: "联系人已存在。",
+                notifyDeleted: "联系人已删除！",
+                notifyEnterDetails: "请输入姓名和电话号码",
+                notifyGenerateFirst: "请先生成二维码",
+                langLabel: "中文"
+            },
+            ja: {
+                title: "WhatsApp 連絡先QRジェネレーター",
+                subtitle: "QRコードを作成するか、vCard (.vcf) をダウンロード",
+                labelName: "氏名",
+                placeholderName: "氏名を入力",
+                labelCountry: "国コード",
+                labelPhone: "電話番号",
+                placeholderPhone: "電話番号を入力",
+                btnWa: "WhatsAppリンク",
+                btnVcard: "vCard QR",
+                btnGenerate: "QRコード生成",
+                savedContacts: "保存済み連絡先",
+                btnCopy: "コピー",
+                placeholderLink: "QRコンテンツがここに表示されます",
+                btnSave: "連絡先を保存",
+                btnShare: "共有",
+                btnDownloadQr: "QRをダウンロード",
+                btnDownloadVcf: "vCard (.vcf) をダウンロード",
+                qrInfo: "QRをスキャンするかvCardをダウンロードして連絡先を追加",
+                footer: "WhatsApp QRジェネレーター &copy; 2025 | QR と vCard (.vcf) に対応",
+                notifyCopied: "コピーしました！",
+                notifyDownloaded: "ダウンロードしました！",
+                notifySaved: "連絡先を保存しました！",
+                notifyExists: "連絡先は既に存在します。",
+                notifyDeleted: "連絡先を削除しました！",
+                notifyEnterDetails: "氏名と電話番号を入力してください",
+                notifyGenerateFirst: "まずQRを生成してください",
+                langLabel: "日本語"
+            }
+        };
+
+        const defaultLang = 'en';
+        let currentLang = defaultLang;
+
+        // DOM Elements
+        const contactNameInput = document.getElementById('contactName');
+        const countryCodeSelect = document.getElementById('countryCode');
+        const phoneNumberInput = document.getElementById('phoneNumber');
+        const generateBtn = document.getElementById('generateBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const downloadQrBtn = document.getElementById('downloadQrBtn');
+        const downloadVcfBtn = document.getElementById('downloadVcfBtn');
+        const whatsappLinkInput = document.getElementById('whatsappLink');
+        const contactList = document.getElementById('contactList');
+        const qrcodeContainer = document.getElementById('qrcode');
+        const notification = document.getElementById('notification');
+        const notifText = document.getElementById('notifText');
+        const langBtn = document.getElementById('langBtn');
+        const langLabel = document.getElementById('langLabel');
+        const typeWaBtn = document.getElementById('typeWa');
+        const typeVcardBtn = document.getElementById('typeVcard');
+
+        let currentType = 'wa';
+        let qrCode = new QRCode(qrcodeContainer, {
+            text: "",
+            width: 200,
+            height: 200,
+            colorDark: "#075E54",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Translation function
+        function translateUI(lang) {
+            currentLang = lang;
+            const t = translations[lang] || translations[defaultLang];
+            
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (t[key]) {
+                    if (el.tagName === 'INPUT' && el.hasAttribute('placeholder')) {
+                        el.placeholder = t[key];
+                    } else if (el.tagName === 'OPTION') {
+                        // country options are not translated (kept in English for clarity)
+                    } else {
+                        el.textContent = t[key];
+                    }
+                }
+            });
+            
+            langLabel.textContent = t.langLabel || 'English';
+            notifText.textContent = t.notifyReady || 'Ready!';
+        }
+
+        // Language selector modal (simplified as alert for demo)
+        langBtn.addEventListener('click', () => {
+            const lang = prompt(
+                "Enter language code:\n" +
+                "en (English), es (Spanish), fr (French), hi (Hindi), ar (Arabic),\n" +
+                "pt (Portuguese), de (German), ru (Russian), zh (Chinese), ja (Japanese)",
+                currentLang
+            );
+            if (lang && translations[lang]) {
+                translateUI(lang);
+            } else if (lang) {
+                alert("Unsupported language. Using English.");
+                translateUI('en');
+            }
+        });
+
+        // --- Rest of the app logic (same as before, but with translatable notifications) ---
+        function getT(key) {
+            return (translations[currentLang] || translations.en)[key] || translations.en[key] || key;
+        }
+
+        function generateWhatsAppLink() {
+            const countryCode = countryCodeSelect.options[countryCodeSelect.selectedIndex].dataset.code;
+            const phoneNumber = phoneNumberInput.value.replace(/\s/g, '');
+            const contactName = contactNameInput.value.trim();
+            if (!phoneNumber || !contactName) return null;
+            const cleanNumber = phoneNumber.replace(/[^+\d]/g, '');
+            const fullNumber = cleanNumber.startsWith('+') ? cleanNumber : `${countryCode}${cleanNumber}`;
+            return `https://wa.me/${fullNumber.replace('+', '')}`;
+        }
+        
+        function generateVCardContent() {
+            const name = contactNameInput.value.trim();
+            const countryCode = countryCodeSelect.options[countryCodeSelect.selectedIndex].dataset.code;
+            const phoneNumber = phoneNumberInput.value.replace(/\s/g, '');
+            if (!name || !phoneNumber) return null;
+            const cleanNumber = phoneNumber.replace(/[^+\d]/g, '');
+            const fullNumber = cleanNumber.startsWith('+') ? cleanNumber : `${countryCode}${cleanNumber}`;
+            return `MECARD:N:${name};TEL:${fullNumber};;`;
+        }
+        
+        function generateVCardFile() {
+            const name = contactNameInput.value.trim();
+            const countryCode = countryCodeSelect.options[countryCodeSelect.selectedIndex].dataset.code;
+            const phoneNumber = phoneNumberInput.value.replace(/\s/g, '');
+            if (!name || !phoneNumber) return null;
+            const cleanNumber = phoneNumber.replace(/[^+\d]/g, '');
+            const fullNumber = cleanNumber.startsWith('+') ? cleanNumber : `${countryCode}${cleanNumber}`;
+            const vcard = [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                `FN:${name}`,
+                `TEL;TYPE=CELL:${fullNumber}`,
+                "END:VCARD"
+            ].join("\n");
+            return vcard;
+        }
+        
+        function getCurrentContent() {
+            return currentType === 'vcard' ? generateVCardContent() : generateWhatsAppLink();
+        }
+        
+        function generateQRCode() {
+            const content = getCurrentContent();
+            if (content) {
+                qrCode.clear();
+                qrCode.makeCode(content);
+                whatsappLinkInput.value = content;
+            } else {
+                qrCode.clear();
+                whatsappLinkInput.value = "";
+            }
+        }
+        
+        function showNotification(message) {
+            notifText.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+        
+        function saveContact() {
+            const contactName = contactNameInput.value.trim();
+            const countryCode = countryCodeSelect.options[countryCodeSelect.selectedIndex].dataset.code;
+            const phoneNumber = phoneNumberInput.value.replace(/\s/g, '');
+            if (!phoneNumber || !contactName) {
+                showNotification(getT('notifyEnterDetails'));
+                return;
+            }
+            const contact = {
+                id: Date.now(),
+                name: contactName,
+                countryCode: countryCode,
+                phoneNumber: phoneNumber,
+                dateSaved: new Date().toISOString()
+            };
+            const contacts = JSON.parse(localStorage.getItem('whatsappContacts') || '[]');
+            const exists = contacts.some(c => c.countryCode === contact.countryCode && c.phoneNumber === contact.phoneNumber);
+            if (!exists) {
+                contacts.push(contact);
+                localStorage.setItem('whatsappContacts', JSON.stringify(contacts));
+                displaySavedContacts();
+                showNotification(getT('notifySaved'));
+            } else {
+                showNotification(getT('notifyExists'));
+            }
+        }
+        
+        function shareLink() {
+            const content = getCurrentContent();
+            if (!content) {
+                showNotification(getT('notifyEnterDetails'));
+                return;
+            }
+            const text = `Add ${contactNameInput.value} on WhatsApp / Contacts`;
+            if (navigator.share) {
+                navigator.share({ text, url: content.startsWith('http') ? content : null })
+                    .catch(() => copyToClipboard(content));
+            } else {
+                copyToClipboard(content);
+            }
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text)
+                .then(() => showNotification(getT('notifyCopied')))
+                .catch(() => showNotification('Copy failed.'));
+        }
+        
+        function downloadQRCode() {
+            const qrCanvas = document.querySelector('#qrcode canvas');
+            if (!qrCanvas) {
+                showNotification(getT('notifyGenerateFirst'));
+                return;
+            }
+            const tempCanvas = document.createElement('canvas');
+            const ctx = tempCanvas.getContext('2d');
+            const scale = 2;
+            tempCanvas.width = qrCanvas.width * scale;
+            tempCanvas.height = qrCanvas.height * scale;
+            ctx.scale(scale, scale);
+            ctx.drawImage(qrCanvas, 0, 0);
+            const link = document.createElement('a');
+            link.download = `qr-${contactNameInput.value.trim() || 'contact'}.png`;
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+            showNotification(getT('notifyDownloaded'));
+        }
+        
+        function downloadVCard() {
+            const vcard = generateVCardFile();
+            if (!vcard) {
+                showNotification(getT('notifyEnterDetails'));
+                return;
+            }
+            const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${contactNameInput.value.trim().replace(/\s+/g, '_')}.vcf`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showNotification(getT('notifyDownloaded'));
+        }
+        
+        function displaySavedContacts() {
+            const contacts = JSON.parse(localStorage.getItem('whatsappContacts') || '[]');
+            if (contacts.length === 0) {
+                contactList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-address-book"></i>
+                        <p>${getT('savedContacts')}</p>
+                        <p>Save your first contact to see it here</p>
+                    </div>
+                `;
+                return;
+            }
+            contacts.sort((a, b) => new Date(b.dateSaved) - new Date(a.dateSaved));
+            contactList.innerHTML = '';
+            contacts.forEach(contact => {
+                const el = document.createElement('div');
+                el.className = 'contact-item';
+                el.innerHTML = `
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-number">${contact.countryCode} ${contact.phoneNumber}</div>
+                    </div>
+                    <div class="contact-actions">
+                        <button class="use-contact" data-id="${contact.id}" title="Use this contact">
+                            <i class="fas fa-arrow-circle-right"></i>
+                        </button>
+                        <button class="delete-contact" data-id="${contact.id}" title="Delete contact">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                contactList.appendChild(el);
+            });
+            
+            document.querySelectorAll('.use-contact').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    const contact = contacts.find(c => c.id == id);
+                    if (contact) {
+                        contactNameInput.value = contact.name;
+                        const opt = Array.from(countryCodeSelect.options).find(o => o.dataset.code === contact.countryCode);
+                        if (opt) countryCodeSelect.value = opt.value;
+                        phoneNumberInput.value = contact.phoneNumber;
+                        generateQRCode();
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.delete-contact').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    const updated = contacts.filter(c => c.id != id);
+                    localStorage.setItem('whatsappContacts', JSON.stringify(updated));
+                    displaySavedContacts();
+                    showNotification(getT('notifyDeleted'));
+                });
+            });
+        }
+        
+        typeWaBtn.addEventListener('click', () => {
+            currentType = 'wa';
+            typeWaBtn.classList.add('active');
+            typeVcardBtn.classList.remove('active');
+            generateQRCode();
+        });
+        
+        typeVcardBtn.addEventListener('click', () => {
+            currentType = 'vcard';
+            typeVcardBtn.classList.add('active');
+            typeWaBtn.classList.remove('active');
+            generateQRCode();
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Detect browser language (optional enhancement)
+            const browserLang = (navigator.language || navigator.userLanguage || 'en').split('-')[0];
+            if (translations[browserLang] && browserLang !== 'en') {
+                translateUI(browserLang);
+            } else {
+                translateUI('en');
+            }
+            
+            generateQRCode();
+            displaySavedContacts();
+            
+            generateBtn.addEventListener('click', generateQRCode);
+            saveBtn.addEventListener('click', saveContact);
+            shareBtn.addEventListener('click', shareLink);
+            copyLinkBtn.addEventListener('click', () => {
+                const val = whatsappLinkInput.value;
+                val ? copyToClipboard(val) : showNotification(getT('notifyGenerateFirst'));
+            });
+            downloadQrBtn.addEventListener('click', downloadQRCode);
+            downloadVcfBtn.addEventListener('click', downloadVCard);
+            
+            let t;
+            [contactNameInput, countryCodeSelect, phoneNumberInput].forEach(el => {
+                el.addEventListener('input', () => {
+                    clearTimeout(t);
+                    t = setTimeout(generateQRCode, 500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
